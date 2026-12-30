@@ -56,4 +56,12 @@ describe('Booking API safety', () => {
     });
     assert.equal(moved.status, 409);
   });
+
+  it('does not allow deleting bookings via DELETE /api/bookings/:id', async () => {
+    await post(JSON.stringify({...valid, date: '2030-05-09'}));
+    const list = (await server.api('/api/bookings')).body;
+    const target = list.find((booking) => booking.date === '2030-05-09');
+    const delRes = await server.api(`/api/bookings/${target.id}`, {method: 'DELETE'});
+    assert.equal(delRes.status, 404);
+  });
 });
